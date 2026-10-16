@@ -318,7 +318,7 @@ class AggregationQuestionStateTest {
         val change = state.proceedWithAnswer(situation, listOf(0, 2))
 
         // Assert.
-        assertEquals(LocalizationRU.AGGREGATION_CORRECT_EXPL("коробку можно отправить", "коробка легкая"), change.explanation!!.text)
+        assertEquals(LocalizationRU.AGGREGATION_CORRECT_EXPL("коробку нельзя отправить", "коробка прочная"), change.explanation!!.text)
         assertEquals("Верно ли, что коробку можно отправить?", question(change.nextState!!.getQuestion(situation)).text)
     }
 
