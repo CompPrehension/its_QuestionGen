@@ -123,6 +123,73 @@ class TemplatingUtilsTest {
         assertEquals("", "".capitalize())
     }
 
+    /** Содержимое тегов не склоняется; снаружи падеж меняется, пробелы вокруг тега остаются. */
+    @Test
+    fun htmlTagsAreRestoredAfterDeclension() {
+        // Act & Assert.
+        assertEquals(
+            "значения <code>x</code> переменной",
+            "значение <code>x</code> переменной".toCase(Case.Gen),
+        )
+        assertEquals(
+            "красной <pre class=\"c\">ваза</pre>",
+            "красная <pre class=\"c\">ваза</pre>".toCase(Case.Gen),
+        )
+        assertEquals(
+            "у <b>хрупкая</b> <i>ваза</i>",
+            "у <b>хрупкая</b> <i>ваза</i>".toCase(Case.Gen),
+        )
+        assertEquals(
+            "вызова функции <code>gcd(a, b)</code> на строке 12",
+            "вызов функции <code>gcd(a, b)</code> на строке 12".toCase(Case.Gen),
+        )
+        assertEquals(
+            "у <b>хрупкая <i>ваза</i></b>",
+            "у <b>хрупкая <i>ваза</i></b>".toCase(Case.Gen),
+        )
+    }
+
+    /**
+     * Внешний словарь чинит леммы после Padeg;
+     * без него «начало»/«конец» остаются как у Padeg.
+     */
+    @Test
+    fun externalCaseOverridesFixPadegLemmas() {
+        // Arrange.
+        TemplatingUtils.setCaseOverrides(emptyMap())
+        TemplatingUtils.setSpellingFixes(emptyMap())
+        assertEquals("начало функции", "начало функции".toCase(Case.Ins))
+        assertEquals("конеца функции", "конец функции".toCase(Case.Gen))
+
+        try {
+            TemplatingUtils.setCaseOverrides(
+                paradigms = mapOf(
+                    "начало" to listOf("начало", "начала", "началу", "начало", "началом", "начале"),
+                    "конец" to listOf("конец", "конца", "концу", "конец", "концом", "конце"),
+                ),
+                mistakes = mapOf(
+                    "конеца" to "конец",
+                    "конецу" to "конец",
+                    "конецом" to "конец",
+                    "конеце" to "конец",
+                ),
+            )
+            TemplatingUtils.setSpellingFixes(
+                mapOf("операто" to "оператор", "operato" to "operator"),
+            )
+
+            // Act & Assert.
+            assertEquals("началом функции", "начало функции".toCase(Case.Ins))
+            assertEquals("конца функции", "конец функции".toCase(Case.Gen))
+            assertEquals("концом функции", "конец функции".toCase(Case.Ins))
+            assertEquals("Начала", "Начало".toCase(Case.Gen))
+            assertEquals("оператор сложения", "операто сложения".toCase(Case.Nom))
+        } finally {
+            TemplatingUtils.setCaseOverrides(emptyMap())
+            TemplatingUtils.setSpellingFixes(emptyMap())
+        }
+    }
+
     /** Локализованное имя объекта модели берётся из его метаданных для нужного языка. */
     @Test
     fun localizedNameOfModelObject() {
