@@ -9,7 +9,7 @@ import its.model.expressions.operators.Compare
 import its.model.expressions.operators.CompareWithComparisonOperator
 import its.model.expressions.operators.GetPropertyValue
 import its.questions.gen.formulations.Localization
-import its.questions.gen.formulations.TemplatingUtils.getLocalizedName
+import its.questions.gen.formulations.TemplatingUtils.resolveLocalizedName
 import its.questions.gen.formulations.TemplatingUtils.interpret
 import its.questions.gen.formulations.TemplatingUtils.topLevelLlmCleanup
 import its.questions.gen.formulations.v2.AbstractContext
@@ -78,24 +78,24 @@ class ComparePropertyOfDiffObjContext(
     override fun generate(learningSituation: LearningSituation, localization: Localization): String? {
         if (operator != null) {
             return localization.COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ(
-                propertyDef.getLocalizedName(localization.codePrefix),
+                propertyDef.resolveLocalizedName(localization.codePrefix),
                 (objExpr1.use(OperatorReasoner.defaultReasoner(learningSituation)) as Obj)
                     .findIn(learningSituation.domainModel)!!
-                    .getLocalizedName(localization.codePrefix),
+                    .resolveLocalizedName(localization.codePrefix),
                 (objExpr2.use(OperatorReasoner.defaultReasoner(learningSituation)) as Obj)
                     .findIn(learningSituation.domainModel)!!
-                    .getLocalizedName(localization.codePrefix),
+                    .resolveLocalizedName(localization.codePrefix),
                 operator
             ).topLevelLlmCleanup()
         } else {
             return localization.COMPARE_A_PROPERTY_WITH_SAME_PROPS_OF_DIFF_OBJ(
-                propertyDef.getLocalizedName(localization.codePrefix),
+                propertyDef.resolveLocalizedName(localization.codePrefix),
                 (objExpr1.use(OperatorReasoner.defaultReasoner(learningSituation)) as Obj)
                     .findIn(learningSituation.domainModel)!!
-                    .getLocalizedName(localization.codePrefix),
+                    .resolveLocalizedName(localization.codePrefix),
                 (objExpr2.use(OperatorReasoner.defaultReasoner(learningSituation)) as Obj)
                     .findIn(learningSituation.domainModel)!!
-                    .getLocalizedName(localization.codePrefix)
+                    .resolveLocalizedName(localization.codePrefix)
             ).topLevelLlmCleanup()
         }
     }
@@ -111,11 +111,11 @@ class ComparePropertyOfDiffObjContext(
         } else {
             val obj1 = objExpr1.use(OperatorReasoner.defaultReasoner(learningSituation)) as Obj
             val objName1 = obj1.findIn(learningSituation.domainModel)!!
-                .getLocalizedName(localization.codePrefix)
+                .resolveLocalizedName(localization.codePrefix)
 
             val obj2 = objExpr2.use(OperatorReasoner.defaultReasoner(learningSituation)) as Obj
             val objName2 = obj2.findIn(learningSituation.domainModel)!!
-                .getLocalizedName(localization.codePrefix)
+                .resolveLocalizedName(localization.codePrefix)
             when (value) {
                 Comparison.Values.Greater -> localization.GREATER_THAN(objName1)
                 Comparison.Values.Equal -> localization.EQUAL
@@ -159,17 +159,17 @@ class ComparePropertyOfDiffObjContext(
         return localization.THATS_INCORRECT_BECAUSE(
             localization.COMPARE_PROP_OF_DIFF_OBJS_EXPL(
                 localization.DEFAULT_PROP_ASSERTION(
-                    propertyDef.getLocalizedName(localization.codePrefix),
+                    propertyDef.resolveLocalizedName(localization.codePrefix),
                     (objExpr1.use(OperatorReasoner.defaultReasoner(learningSituation)) as Obj)
                         .findIn(learningSituation.domainModel)!!
-                        .getLocalizedName(localization.codePrefix),
+                        .resolveLocalizedName(localization.codePrefix),
                     value1!!.toLocalizedString(learningSituation, localization.codePrefix)
                 ),
                 localization.DEFAULT_PROP_ASSERTION(
-                    propertyDef.getLocalizedName(localization.codePrefix),
+                    propertyDef.resolveLocalizedName(localization.codePrefix),
                     (objExpr2.use(OperatorReasoner.defaultReasoner(learningSituation)) as Obj)
                         .findIn(learningSituation.domainModel)!!
-                        .getLocalizedName(localization.codePrefix),
+                        .resolveLocalizedName(localization.codePrefix),
                     value2!!.toLocalizedString(learningSituation, localization.codePrefix)
                 )
             )

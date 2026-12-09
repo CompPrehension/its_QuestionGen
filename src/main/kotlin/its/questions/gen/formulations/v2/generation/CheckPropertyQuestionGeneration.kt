@@ -9,7 +9,7 @@ import its.model.expressions.operators.CompareWithComparisonOperator
 import its.model.expressions.operators.GetPropertyValue
 import its.model.expressions.operators.LogicalNot
 import its.questions.gen.formulations.Localization
-import its.questions.gen.formulations.TemplatingUtils.getLocalizedName
+import its.questions.gen.formulations.TemplatingUtils.resolveLocalizedName
 import its.questions.gen.formulations.TemplatingUtils.interpret
 import its.questions.gen.formulations.TemplatingUtils.interpretTopLevel
 import its.questions.gen.formulations.TemplatingUtils.topLevelLlmCleanup
@@ -69,10 +69,10 @@ class CheckPropertyContext(
             return question.interpretTopLevel(learningSituation, localization.codePrefix, contextVars)
         }
         return localization.CHECK_OBJ_PROPERTY_OR_CLASS(
-            propertyDef.getLocalizedName(localization.codePrefix),
+            propertyDef.resolveLocalizedName(localization.codePrefix),
             (objExpr.use(OperatorReasoner.defaultReasoner(learningSituation)) as Obj)
                 .findIn(learningSituation.domainModel)!!
-                .getLocalizedName(localization.codePrefix)
+                .resolveLocalizedName(localization.codePrefix)
         ).topLevelLlmCleanup()
     }
 
@@ -96,9 +96,9 @@ class CheckPropertyContext(
         }
         return localization.THATS_INCORRECT_BECAUSE(
             localization.COMPARE_PROP_EXPL(
-                propertyDef.getLocalizedName(localization.codePrefix),
+                propertyDef.resolveLocalizedName(localization.codePrefix),
                 obj.findIn(learningSituation.domainModel)!!
-                    .getLocalizedName(localization.codePrefix),
+                    .resolveLocalizedName(localization.codePrefix),
                 value.toLocalizedString(learningSituation, localization.codePrefix)
             )
         ).topLevelLlmCleanup()

@@ -22,12 +22,12 @@ class FullBranchStrategyTest {
 
     private val shop = """
         class item {
-            obj prop weight: int [ RU.localizedName = "вес" ; EN.localizedName = "weight" ; ] ;
-            obj prop price: int [ RU.localizedName = "цена" ; EN.localizedName = "price" ; ] ;
-            obj prop fragile: bool [ RU.localizedName = "хрупкость" ; EN.localizedName = "fragility" ; ] ;
-        } [ RU.localizedName = "предмет" ; EN.localizedName = "item" ; ]
-        obj a : item { weight = 5 ; price = 10 ; fragile = true ; } [ RU.localizedName = "ваза" ; EN.localizedName = "vase" ; ]
-        obj b : item { weight = 1 ; price = 10 ; fragile = false ; } [ RU.localizedName = "коробка" ; EN.localizedName = "box" ; ]
+            obj prop weight: int [ RU.localizedName = "вес" ; RU.localizedNameCases = "вес|веса|весу|вес|весом|весе" ; EN.localizedName = "weight" ; ] ;
+            obj prop price: int [ RU.localizedName = "цена" ; RU.localizedNameCases = "цена|цены|цене|цену|ценой|цене" ; EN.localizedName = "price" ; ] ;
+            obj prop fragile: bool [ RU.localizedName = "хрупкость" ; RU.localizedNameCases = "хрупкость|хрупкости|хрупкости|хрупкость|хрупкостью|хрупкости" ; EN.localizedName = "fragility" ; ] ;
+        } [ RU.localizedName = "предмет" ; RU.localizedNameCases = "предмет|предмета|предмету|предмет|предметом|предмете" ; EN.localizedName = "item" ; ]
+        obj a : item { weight = 5 ; price = 10 ; fragile = true ; } [ RU.localizedName = "ваза" ; RU.localizedNameCases = "ваза|вазы|вазе|вазу|вазой|вазе" ; EN.localizedName = "vase" ; ]
+        obj b : item { weight = 1 ; price = 10 ; fragile = false ; } [ RU.localizedName = "коробка" ; RU.localizedNameCases = "коробка|коробки|коробке|коробку|коробкой|коробке" ; EN.localizedName = "box" ; ]
     """
 
     /** Без предполагаемого результата разбор начинается с вопроса о причине: варианты - причины завершения всех конечных узлов. */

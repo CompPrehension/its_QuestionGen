@@ -2,7 +2,6 @@ package its.questions.gen.formulations
 
 import its.model.expressions.operators.CompareWithComparisonOperator
 import its.model.nodes.AggregationMethod
-import its.questions.gen.formulations.TemplatingUtils.toCase
 import org.apache.lucene.morphology.russian.RussianLuceneMorphology
 
 object LocalizationRU : Localization {
@@ -70,8 +69,8 @@ object LocalizationRU : Localization {
     override fun SIM_AGGREGATION_NULL_EXPLANATION(branchesDescription: String): String =
         "Это неверно, поскольку в данной ситуации все из описанных выше факторов (${branchesDescription}) " + "не влияют на решение, а значит, об общем результате в данном случае говорить не приходится."
 
-    override fun COMPARE_A_PROPERTY_TO_A_CONSTANT(propertyName: String, objName: String, propertyVal: String): String {
-        return "Имеет ли $propertyName ${objName.toCase(Case.Gen)} значение $propertyVal?" // TODO использовать это для оператора равно
+    override fun COMPARE_A_PROPERTY_TO_A_CONSTANT(propertyName: LocalizedName, objName: LocalizedName, propertyVal: String): String {
+        return "Имеет ли ${propertyName.nominative} ${objName.inCase(Case.Gen)} значение $propertyVal?" // TODO использовать это для оператора равно
     }
 
     private val morphology = RussianLuceneMorphology()
@@ -91,48 +90,48 @@ object LocalizationRU : Localization {
     )
 
     override fun COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST(
-        propertyName: String,
-        objName: String,
+        propertyName: LocalizedName,
+        objName: LocalizedName,
         propertyVal: String,
         operator: CompareWithComparisonOperator.ComparisonOperator
     ): String {
         val operatorStr: String = if (operator == CompareWithComparisonOperator.ComparisonOperator.Equal ||
             operator == CompareWithComparisonOperator.ComparisonOperator.NotEqual) {
             try {
-                val morphInfo = morphology.getMorphInfo(propertyName)
+                val morphInfo = morphology.getMorphInfo(propertyName.nominative)
                 val gender = extractGender(morphInfo)
                 genderToEqualOpMap[gender]!!
-            } catch (e : Exception) {
+            } catch (e: Exception) {
                 "Равно ли"
             }
 
         } else {
             operatorMap[operator]!!
         }
-        return "$operatorStr $propertyName ${objName.toCase(Case.Gen)} $propertyVal?"
+        return "$operatorStr ${propertyName.nominative} ${objName.inCase(Case.Gen)} $propertyVal?"
     }
 
-    override fun COMPARE_A_PROPERTY(propertyName: String, objName: String, propertyVal: String): String {
-        return "Сравните значение ${propertyName.toCase(Case.Gen)} ${objName.toCase(Case.Gen)} со значением $propertyVal"
+    override fun COMPARE_A_PROPERTY(propertyName: LocalizedName, objName: LocalizedName, propertyVal: String): String {
+        return "Сравните значение ${propertyName.inCase(Case.Gen)} ${objName.inCase(Case.Gen)} со значением $propertyVal"
     }
 
-    override fun CHECK_OBJ_PROPERTY_OR_CLASS(propertyName: String, objName: String): String {
-        return "Каково значение ${propertyName.toCase(Case.Gen)} ${objName.toCase(Case.Gen)}?"
+    override fun CHECK_OBJ_PROPERTY_OR_CLASS(propertyName: LocalizedName, objName: LocalizedName): String {
+        return "Каково значение ${propertyName.inCase(Case.Gen)} ${objName.inCase(Case.Gen)}?"
     }
 
     override fun COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ(
-        propertyName: String,
-        objName1: String,
-        objName2: String,
+        propertyName: LocalizedName,
+        objName1: LocalizedName,
+        objName2: LocalizedName,
         operator: CompareWithComparisonOperator.ComparisonOperator
     ): String {
         val operatorStr: String = if (operator == CompareWithComparisonOperator.ComparisonOperator.Equal ||
             operator == CompareWithComparisonOperator.ComparisonOperator.NotEqual) {
             try {
-                val morphInfo = morphology.getMorphInfo(propertyName)
+                val morphInfo = morphology.getMorphInfo(propertyName.nominative)
                 val gender = extractGender(morphInfo)
                 genderToEqualOpMap[gender]!!
-            } catch (e : Exception) {
+            } catch (e: Exception) {
                 "Равно ли"
             }
 
@@ -142,47 +141,47 @@ object LocalizationRU : Localization {
 
         val propertyOfObj2: String = if (operator == CompareWithComparisonOperator.ComparisonOperator.Equal ||
             operator == CompareWithComparisonOperator.ComparisonOperator.NotEqual) {
-            propertyName.toCase(Case.Dat)
+            propertyName.inCase(Case.Dat)
         } else {
-            propertyName.toCase(Case.Gen)
+            propertyName.inCase(Case.Gen)
         }
-        return "$operatorStr $propertyName ${objName1.toCase(Case.Gen)} $propertyOfObj2 ${objName2.toCase(Case.Gen)}?"
+        return "$operatorStr ${propertyName.nominative} ${objName1.inCase(Case.Gen)} $propertyOfObj2 ${objName2.inCase(Case.Gen)}?"
     }
 
     override fun COMPARE_A_PROPERTY_WITH_SAME_PROPS_OF_DIFF_OBJ(
-        propertyName: String,
-        objName1: String,
-        objName2: String
+        propertyName: LocalizedName,
+        objName1: LocalizedName,
+        objName2: LocalizedName
     ): String {
-        return "Сравните $propertyName ${objName1.toCase(Case.Gen)} с ${propertyName.toCase(Case.Ins)} ${objName2.toCase(Case.Gen)}"
+        return "Сравните ${propertyName.nominative} ${objName1.inCase(Case.Gen)} с ${propertyName.inCase(Case.Ins)} ${objName2.inCase(Case.Gen)}"
     }
 
-    override fun CHECK_OBJECT_CLASS(className: String, objName: String): String {
-        return "Каким ${className.toCase(Case.Ins)} является $objName?"
+    override fun CHECK_OBJECT_CLASS(className: LocalizedName, objName: LocalizedName): String {
+        return "Каким ${className.inCase(Case.Ins)} является ${objName.nominative}?"
     }
 
-    override fun IS_OBJ_A_CLASS(className: String, objName: String): String {
-        return "Является ли $objName ${className.toCase(Case.Ins)}?"
+    override fun IS_OBJ_A_CLASS(className: LocalizedName, objName: LocalizedName): String {
+        return "Является ли ${objName.nominative} ${className.inCase(Case.Ins)}?"
     }
 
-    override fun GREATER_THAN(objName: String): String {
-        return "У ${objName.toCase(Case.Gen)} больше"
+    override fun GREATER_THAN(objName: LocalizedName): String {
+        return "У ${objName.inCase(Case.Gen)} больше"
     }
 
-    override fun COMPARE_PROP_EXPL(propertyName: String, objName: String, value: String) : String {
-        return "$propertyName ${objName.toCase(Case.Gen)} имеет значение $value"
+    override fun COMPARE_PROP_EXPL(propertyName: LocalizedName, objName: LocalizedName, value: String): String {
+        return "${propertyName.nominative} ${objName.inCase(Case.Gen)} имеет значение $value"
     }
 
-    override fun CHECK_OBJ_CLASS_EXPL(className: String, objName: String): String {
-        return "$objName является ${className.toCase(Case.Ins)}"
+    override fun CHECK_OBJ_CLASS_EXPL(className: LocalizedName, objName: LocalizedName): String {
+        return "${objName.nominative} является ${className.inCase(Case.Ins)}"
     }
 
     override fun COMPARE_PROP_OF_DIFF_OBJS_EXPL(firstStatement: String, secondStatement: String): String {
         return "$firstStatement, а $secondStatement"
     }
 
-    override fun DEFAULT_PROP_ASSERTION(propertyName: String, objName: String, value: String): String {
-        return "$propertyName ${objName.toCase(Case.Gen)} имеет значение $value"
+    override fun DEFAULT_PROP_ASSERTION(propertyName: LocalizedName, objName: LocalizedName, value: String): String {
+        return "${propertyName.nominative} ${objName.inCase(Case.Gen)} имеет значение $value"
     }
 
 

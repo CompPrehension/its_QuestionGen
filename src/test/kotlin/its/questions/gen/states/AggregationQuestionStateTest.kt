@@ -29,9 +29,9 @@ class AggregationQuestionStateTest {
             obj prop price: int ;
             obj prop fragile: bool ;
         } [ RU.localizedName = "предмет" ; ]
-        obj a : item { weight = 5 ; price = 10 ; fragile = true ; } [ RU.localizedName = "ваза" ; ]
-        obj b : item { weight = 1 ; price = 10 ; fragile = false ; } [ RU.localizedName = "коробка" ; ]
-        obj c : item { weight = 1 ; price = 10 ; fragile = true ; } [ RU.localizedName = "чашка" ; ]
+        obj a : item { weight = 5 ; price = 10 ; fragile = true ; } [ RU.localizedName = "ваза" ; RU.localizedNameCases = "ваза|вазы|вазе|вазу|вазой|вазе" ; ]
+        obj b : item { weight = 1 ; price = 10 ; fragile = false ; } [ RU.localizedName = "коробка" ; RU.localizedNameCases = "коробка|коробки|коробке|коробку|коробкой|коробке" ; ]
+        obj c : item { weight = 1 ; price = 10 ; fragile = true ; } [ RU.localizedName = "чашка" ; RU.localizedNameCases = "чашка|чашки|чашке|чашку|чашкой|чашке" ; ]
     """
 
     /** Сопоставление: строки - описания ветвей в верном виде, столбцы - «Верно» и «Неверно», если ни одна ветвь не даёт NULL. */

@@ -34,7 +34,7 @@ class CaseTest {
         assertNull(Case.fromString(""))
     }
 
-    /** Порядок падежей соответствует номерам склонятора Padeg (именительный - первый). */
+    /** Порядок падежей соответствует формату localizedNameCases (именительный - первый). */
     @Test
     fun caseOrderMatchesDeclension() {
         // Act & Assert.

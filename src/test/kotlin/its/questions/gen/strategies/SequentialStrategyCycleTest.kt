@@ -27,18 +27,18 @@ class SequentialStrategyCycleTest {
 
     private val packing = """
         class box {
-            obj prop weight: int [ RU.localizedName = "вес" ; ] ;
-        } [ RU.localizedName = "коробка" ; ]
+            obj prop weight: int [ RU.localizedName = "вес" ; RU.localizedNameCases = "вес|веса|весу|вес|весом|весе" ; ] ;
+        } [ RU.localizedName = "коробка" ; RU.localizedNameCases = "коробка|коробки|коробке|коробку|коробкой|коробке" ; ]
         class item {
             obj prop fragile: bool [ RU.localizedName = "хрупкость" ; ] ;
             rel inside(box) ;
         } [ RU.localizedName = "предмет" ; ]
         obj box1 : box { weight = 3 ; } [ RU.localizedName = "коробка" ; ]
-        obj box2 : box { weight = 1 ; } [ RU.localizedName = "пустая коробка" ; ]
-        obj cup : item { fragile = true ; inside(box1) ; } [ RU.localizedName = "чашка" ; ]
-        obj book : item { fragile = false ; inside(box1) ; } [ RU.localizedName = "книга" ; ]
-        obj vase : item { fragile = true ; } [ RU.localizedName = "ваза" ; ]
-        obj pen : item { fragile = false ; } [ RU.localizedName = "ручка" ; ]
+        obj box2 : box { weight = 1 ; } [ RU.localizedName = "пустая коробка" ; RU.localizedNameCases = "пустая коробка|пустой коробки|пустой коробке|пустую коробку|пустой коробкой|пустой коробке" ; ]
+        obj cup : item { fragile = true ; inside(box1) ; } [ RU.localizedName = "чашка" ; RU.localizedNameCases = "чашка|чашки|чашке|чашку|чашкой|чашке" ; ]
+        obj book : item { fragile = false ; inside(box1) ; } [ RU.localizedName = "книга" ; RU.localizedNameCases = "книга|книги|книге|книгу|книгой|книге" ; ]
+        obj vase : item { fragile = true ; } [ RU.localizedName = "ваза" ; RU.localizedNameCases = "ваза|вазы|вазе|вазу|вазой|вазе" ; ]
+        obj pen : item { fragile = false ; } [ RU.localizedName = "ручка" ; RU.localizedNameCases = "ручка|ручки|ручке|ручку|ручкой|ручке" ; ]
     """
 
     /** Сначала студент выбирает все объекты перебора; рядом показываются объекты из категорий ошибок. */

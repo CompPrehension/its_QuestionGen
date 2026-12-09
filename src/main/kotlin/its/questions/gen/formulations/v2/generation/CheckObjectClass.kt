@@ -12,7 +12,7 @@ import its.model.expressions.literals.DecisionTreeVarLiteral
 import its.model.expressions.operators.CheckClass
 import its.model.expressions.operators.GetClass
 import its.questions.gen.formulations.Localization
-import its.questions.gen.formulations.TemplatingUtils.getLocalizedName
+import its.questions.gen.formulations.TemplatingUtils.resolveLocalizedName
 import its.questions.gen.formulations.TemplatingUtils.topLevelLlmCleanup
 import its.questions.gen.formulations.v2.AbstractContext
 import its.reasoner.LearningSituation
@@ -48,19 +48,19 @@ class CheckClassContext(
         when (operator) {
             is CheckClass -> {
                 return localization.IS_OBJ_A_CLASS(
-                    classDef!!.getLocalizedName(localization.codePrefix),
+                    classDef!!.resolveLocalizedName(localization.codePrefix),
                     (objExpr.use(OperatorReasoner.defaultReasoner(learningSituation)) as Obj)
                         .findIn(learningSituation.domainModel)!!
-                        .getLocalizedName(localization.codePrefix)
+                        .resolveLocalizedName(localization.codePrefix)
                 ).topLevelLlmCleanup()
             }
 
             is GetClass -> {
                 return localization.CHECK_OBJECT_CLASS(
-                    classDef!!.getLocalizedName(localization.codePrefix),
+                    classDef!!.resolveLocalizedName(localization.codePrefix),
                     (objExpr.use(OperatorReasoner.defaultReasoner(learningSituation)) as Obj)
                         .findIn(learningSituation.domainModel)!!
-                        .getLocalizedName(localization.codePrefix)
+                        .resolveLocalizedName(localization.codePrefix)
                 ).topLevelLlmCleanup()
             }
 
@@ -90,8 +90,8 @@ class CheckClassContext(
         }
         return localization.THATS_INCORRECT_BECAUSE(
             localization.CHECK_OBJ_CLASS_EXPL(
-            clazz!!.getLocalizedName(localization.codePrefix),
-            objDef.getLocalizedName(localization.codePrefix)
+            clazz!!.resolveLocalizedName(localization.codePrefix),
+            objDef.resolveLocalizedName(localization.codePrefix)
             )
         ).topLevelLlmCleanup()
     }

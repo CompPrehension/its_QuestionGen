@@ -29,13 +29,13 @@ class SequentialStrategyQuestionNodeTest {
     private val shop = """
         enum Color { red [ RU.localizedName = "красный" ; EN.localizedName = "red" ; ], blue [ RU.localizedName = "синий" ; EN.localizedName = "blue" ; ] }
         class item {
-            obj prop weight: int [ RU.localizedName = "вес" ; EN.localizedName = "weight" ; ] ;
-            obj prop price: int [ RU.localizedName = "цена" ; EN.localizedName = "price" ; ] ;
-            obj prop fragile: bool [ RU.localizedName = "хрупкость" ; EN.localizedName = "fragility" ; ] ;
-            obj prop color: Color [ RU.localizedName = "цвет" ; EN.localizedName = "color" ; ] ;
-        } [ RU.localizedName = "предмет" ; EN.localizedName = "item" ; ]
-        obj a : item { weight = 5 ; price = 10 ; fragile = true ; color = Color:red ; } [ RU.localizedName = "ваза" ; EN.localizedName = "vase" ; ]
-        obj b : item { weight = 1 ; price = 10 ; fragile = false ; color = Color:blue ; } [ RU.localizedName = "коробка" ; EN.localizedName = "box" ; ]
+            obj prop weight: int [ RU.localizedName = "вес" ; RU.localizedNameCases = "вес|веса|весу|вес|весом|весе" ; EN.localizedName = "weight" ; ] ;
+            obj prop price: int [ RU.localizedName = "цена" ; RU.localizedNameCases = "цена|цены|цене|цену|ценой|цене" ; EN.localizedName = "price" ; ] ;
+            obj prop fragile: bool [ RU.localizedName = "хрупкость" ; RU.localizedNameCases = "хрупкость|хрупкости|хрупкости|хрупкость|хрупкостью|хрупкости" ; EN.localizedName = "fragility" ; ] ;
+            obj prop color: Color [ RU.localizedName = "цвет" ; RU.localizedNameCases = "цвет|цвета|цвету|цвет|цветом|цвете" ; EN.localizedName = "color" ; ] ;
+        } [ RU.localizedName = "предмет" ; RU.localizedNameCases = "предмет|предмета|предмету|предмет|предметом|предмете" ; EN.localizedName = "item" ; ]
+        obj a : item { weight = 5 ; price = 10 ; fragile = true ; color = Color:red ; } [ RU.localizedName = "ваза" ; RU.localizedNameCases = "ваза|вазы|вазе|вазу|вазой|вазе" ; EN.localizedName = "vase" ; ]
+        obj b : item { weight = 1 ; price = 10 ; fragile = false ; color = Color:blue ; } [ RU.localizedName = "коробка" ; RU.localizedNameCases = "коробка|коробки|коробке|коробку|коробкой|коробке" ; EN.localizedName = "box" ; ]
     """
 
     /** Вопрос узла берётся из шаблона, варианты - из текстов исходов; неверный ответ объясняется объяснением верного исхода. */

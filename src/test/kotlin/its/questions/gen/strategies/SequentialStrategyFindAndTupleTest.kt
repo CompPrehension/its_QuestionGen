@@ -22,12 +22,12 @@ class SequentialStrategyFindAndTupleTest {
 
     private val shop = """
         class item {
-            obj prop weight: int [ RU.localizedName = "вес" ; ] ;
+            obj prop weight: int [ RU.localizedName = "вес" ; RU.localizedNameCases = "вес|веса|весу|вес|весом|весе" ; ] ;
             obj prop fragile: bool [ RU.localizedName = "хрупкость" ; ] ;
         } [ RU.localizedName = "предмет" ; ]
-        obj a : item { weight = 5 ; fragile = true ; } [ RU.localizedName = "ваза" ; ]
-        obj b : item { weight = 1 ; fragile = false ; } [ RU.localizedName = "коробка" ; ]
-        obj c : item { weight = 9 ; fragile = false ; } [ RU.localizedName = "гиря" ; ]
+        obj a : item { weight = 5 ; fragile = true ; } [ RU.localizedName = "ваза" ; RU.localizedNameCases = "ваза|вазы|вазе|вазу|вазой|вазе" ; ]
+        obj b : item { weight = 1 ; fragile = false ; } [ RU.localizedName = "коробка" ; RU.localizedNameCases = "коробка|коробки|коробке|коробку|коробкой|коробке" ; ]
+        obj c : item { weight = 9 ; fragile = false ; } [ RU.localizedName = "гиря" ; RU.localizedNameCases = "гиря|гири|гире|гирю|гирей|гире" ; ]
     """
 
     /** Узел поиска не спрашивается: напоминается найденный факт, затем - вопрос о следующем шаге по фактическому исходу. */

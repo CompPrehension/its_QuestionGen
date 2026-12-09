@@ -30,9 +30,9 @@ class SequentialStrategyWhileCycleTest {
             obj prop fragile: bool [ RU.localizedName = "хрупкость" ; ] ;
             rel next(item) : linear ;
         } [ RU.localizedName = "предмет" ; ]
-        obj a : item { fragile = false ; next(b) ; } [ RU.localizedName = "книга" ; ]
-        obj b : item { fragile = false ; next(c) ; } [ RU.localizedName = "коробка" ; ]
-        obj c : item { fragile = true ; } [ RU.localizedName = "чашка" ; ]
+        obj a : item { fragile = false ; next(b) ; } [ RU.localizedName = "книга" ; RU.localizedNameCases = "книга|книги|книге|книгу|книгой|книге" ; ]
+        obj b : item { fragile = false ; next(c) ; } [ RU.localizedName = "коробка" ; RU.localizedNameCases = "коробка|коробки|коробке|коробку|коробкой|коробке" ; ]
+        obj c : item { fragile = true ; } [ RU.localizedName = "чашка" ; RU.localizedNameCases = "чашка|чашки|чашке|чашку|чашкой|чашке" ; ]
     """
 
     /** Тексты узла while берутся из его шаблонов: вопрос об условии и вопрос/объяснение шага после условия. */

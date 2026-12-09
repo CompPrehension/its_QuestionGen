@@ -25,7 +25,6 @@ import its.questions.gen.formulations.TemplatingUtils.nextStepQuestion
 import its.questions.gen.formulations.TemplatingUtils.nullFormulation
 import its.questions.gen.formulations.TemplatingUtils.question
 import its.questions.gen.formulations.TemplatingUtils.text
-import its.questions.gen.formulations.TemplatingUtils.toCase
 import its.questions.gen.formulations.TemplatingUtils.trivialityExplanation
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -35,14 +34,17 @@ import kotlin.test.assertNull
 class TemplatingUtilsTest {
 
     private val shop = $$"""
-        enum Color { red [ RU.localizedName = "красный" ; EN.localizedName = "red" ; ], blue [ RU.localizedName = "синий" ; EN.localizedName = "blue" ; ] }
+        enum Color {
+            red [ RU.localizedName = "красный" ; RU.localizedNameCases = "красный|красного|красному|красный|красным|красном" ; EN.localizedName = "red" ; ],
+            blue [ RU.localizedName = "синий" ; RU.localizedNameCases = "синий|синего|синему|синий|синим|синем" ; EN.localizedName = "blue" ; ]
+        }
         class item {
-            obj prop weight: int [ RU.localizedName = "вес" ; EN.localizedName = "weight" ; ] ;
-            obj prop fragile: bool [ RU.localizedName = "хрупкость" ; EN.localizedName = "fragility" ; ] ;
-            obj prop color: Color [ RU.localizedName = "цвет" ; EN.localizedName = "color" ; ] ;
-        } [ RU.localizedName = "предмет" ; EN.localizedName = "item" ; ]
-        obj a : item { weight = 5 ; fragile = true ; color = Color:red ; } [ RU.localizedName = "ваза" ; EN.localizedName = "vase" ; ]
-        obj b : item { weight = 1 ; fragile = false ; color = Color:blue ; } [ RU.localizedName = "мяч" ; EN.localizedName = "ball" ; ]
+            obj prop weight: int [ RU.localizedName = "вес" ; RU.localizedNameCases = "вес|веса|весу|вес|весом|весе" ; EN.localizedName = "weight" ; ] ;
+            obj prop fragile: bool [ RU.localizedName = "хрупкость" ; RU.localizedNameCases = "хрупкость|хрупкости|хрупкости|хрупкость|хрупкостью|хрупкости" ; EN.localizedName = "fragility" ; ] ;
+            obj prop color: Color [ RU.localizedName = "цвет" ; RU.localizedNameCases = "цвет|цвета|цвету|цвет|цветом|цвете" ; EN.localizedName = "color" ; ] ;
+        } [ RU.localizedName = "предмет" ; RU.localizedNameCases = "предмет|предмета|предмету|предмет|предметом|предмете" ; EN.localizedName = "item" ; ]
+        obj a : item { weight = 5 ; fragile = true ; color = Color:red ; } [ RU.localizedName = "ваза" ; RU.localizedNameCases = "ваза|вазы|вазе|вазу|вазой|вазе" ; EN.localizedName = "vase" ; ]
+        obj b : item { weight = 1 ; fragile = false ; color = Color:blue ; } [ RU.localizedName = "мяч" ; RU.localizedNameCases = "мяч|мяча|мячу|мяч|мячом|мяче" ; EN.localizedName = "ball" ; ]
     """
 
     /** Переменная дерева в шаблоне заменяется локализованным именем объекта. */
@@ -113,81 +115,182 @@ class TemplatingUtilsTest {
         assertEquals("Ваза хрупкая", text)
     }
 
-    /** Склонение без падежа оставляет именительный падеж; capitalize поднимает только первую букву. */
+    /** Capitalize поднимает только первую букву; без падежа и в именительном падеже название не меняется. */
     @Test
-    fun caseAndCapitalizeHelpers() {
+    fun capitalizeAndNominativePreserveText() {
+        // Arrange.
+        val name = LocalizedName.parse("начало блока кода", "начало|начала|началу|начало|началом|начале")
+
         // Act & Assert.
-        assertEquals("красная ваза", "красная ваза".toCase(null))
-        assertEquals("красной вазы", "красная ваза".toCase(Case.Gen))
+        assertEquals("начало блока кода", name.inCase(null))
+        assertEquals("начало блока кода", name.inCase(Case.Nom))
         assertEquals("Ваза хрупкая", "ваза хрупкая".capitalize())
         assertEquals("", "".capitalize())
     }
 
-    /** Содержимое тегов не склоняется; снаружи падеж меняется, пробелы вокруг тега остаются. */
+    /** Составные названия с HTML, операторами и позициями склоняются только по заданному префиксу. */
     @Test
-    fun htmlTagsAreRestoredAfterDeclension() {
+    fun compositeNamesInflectOnlyDeclaredPrefix() {
+        // Arrange.
+        val model = domain($$"""
+            class action [ RU.localizedName = "действие" ; ]
+            obj beginBlock : action [
+                RU.localizedName = "начало блока кода на строке 5" ;
+                RU.localizedNameCases = "начало|начала|началу|начало|началом|начале" ;
+                EN.localizedName = "start of code block at line 5" ;
+            ]
+            obj multiBranch : action [
+                RU.localizedName = "множественное ветвление <code>switch</code> на строках 2-10" ;
+                RU.localizedNameCases = "множественное ветвление|множественного ветвления|множественному ветвлению|множественное ветвление|множественным ветвлением|множественном ветвлении" ;
+            ]
+            obj minusOp : action [
+                RU.localizedName = "оператор <code>-</code> на позиции 4" ;
+                RU.localizedNameCases = "оператор|оператора|оператору|оператор|оператором|операторе" ;
+                EN.localizedName = "operator <code>-</code> at position 4" ;
+            ]
+            obj branch : action [
+                RU.localizedName = "ветвь на строке 3" ;
+                RU.localizedNameCases = "ветвь|ветви|ветви|ветвь|ветвью|ветви" ;
+            ]
+            obj capitalized : action [
+                RU.localizedName = "Начало блока кода" ;
+                RU.localizedNameCases = "начало|начала|началу|начало|началом|начале" ;
+            ]
+            obj indeclinable : action [
+                RU.localizedName = "<code>x = 1</code> на строке 2" ;
+            ]
+        """)
+        val ru = situation(model, "RU", "A" to "beginBlock", "M" to "multiBranch", "O" to "minusOp", "B" to "branch", "C" to "capitalized", "I" to "indeclinable")
+        val en = situation(model, "EN", "A" to "beginBlock", "O" to "minusOp")
+
         // Act & Assert.
-        assertEquals(
-            "значения <code>x</code> переменной",
-            "значение <code>x</code> переменной".toCase(Case.Gen),
-        )
-        assertEquals(
-            "красной <pre class=\"c\">ваза</pre>",
-            "красная <pre class=\"c\">ваза</pre>".toCase(Case.Gen),
-        )
-        assertEquals(
-            "у <b>хрупкая</b> <i>ваза</i>",
-            "у <b>хрупкая</b> <i>ваза</i>".toCase(Case.Gen),
-        )
-        assertEquals(
-            "вызова функции <code>gcd(a, b)</code> на строке 12",
-            "вызов функции <code>gcd(a, b)</code> на строке 12".toCase(Case.Gen),
-        )
-        assertEquals(
-            "у <b>хрупкая <i>ваза</i></b>",
-            "у <b>хрупкая <i>ваза</i></b>".toCase(Case.Gen),
-        )
+        assertEquals("после начала блока кода на строке 5", $$"после ${A}[case='р']".interpret(ru, "RU"))
+        assertEquals("к началу блока кода на строке 5", $$"к ${A}[case='д']".interpret(ru, "RU"))
+        assertEquals("перед началом блока кода на строке 5", $$"перед ${A}[case='т']".interpret(ru, "RU"))
+        assertEquals("в начале блока кода на строке 5", $$"в ${A}[case='п']".interpret(ru, "RU"))
+        assertEquals("в множественном ветвлении <code>switch</code> на строках 2-10", $$"в ${M}[case='п']".interpret(ru, "RU"))
+        assertEquals("в операторе <code>-</code> на позиции 4", $$"в ${O}[case='п']".interpret(ru, "RU"))
+        assertEquals("перед ветвью на строке 3", $$"перед ${B}[case='т']".interpret(ru, "RU"))
+        assertEquals("Начала блока кода", $$"${C}[case='р']".interpret(ru, "RU"))
+        assertEquals("после <code>x = 1</code> на строке 2", $$"после ${I}[case='р']".interpret(ru, "RU"))
+        assertEquals("in operator <code>-</code> at position 4", $$"in ${O}[case='p']".interpret(en, "EN"))
     }
 
-    /**
-     * Внешний словарь чинит леммы после Padeg;
-     * без него «начало»/«конец» остаются как у Padeg.
-     */
+    /** Подклассы и объекты наследуют localizedNameCases предка, если их имя начинается с его префикса по границе слова. */
     @Test
-    fun externalCaseOverridesFixPadegLemmas() {
+    fun subclassesAndObjectsInheritMatchingCaseForms() {
         // Arrange.
-        TemplatingUtils.setCaseOverrides(emptyMap())
-        TemplatingUtils.setSpellingFixes(emptyMap())
-        assertEquals("начало функции", "начало функции".toCase(Case.Ins))
-        assertEquals("конеца функции", "конец функции".toCase(Case.Gen))
+        val model = domain($$"""
+            class operator [
+                RU.localizedName = "оператор" ;
+                RU.localizedNameCases = "оператор|оператора|оператору|оператор|оператором|операторе" ;
+            ]
+            class minus : operator [
+                RU.localizedName = "оператор -" ;
+            ]
+            class arrayLiteral : operator [
+                RU.localizedName = "литерал массива" ;
+                RU.localizedNameCases = "литерал|литерала|литералу|литерал|литералом|литерале" ;
+            ]
+            class nonMatchingPrefix : operator [
+                RU.localizedName = "операторский блок" ;
+            ]
+            class hyphenated : operator [
+                RU.localizedName = "оператор-функция" ;
+            ]
+            obj minusInstance : minus [
+                RU.localizedName = "оператор <code>-</code> на позиции 6" ;
+            ]
+            obj literalInstance : arrayLiteral [
+                RU.localizedName = "литерал массива на позиции 2" ;
+            ]
+        """)
+        val situation = situation(model, "RU", "M" to "minusInstance", "L" to "literalInstance")
 
-        try {
-            TemplatingUtils.setCaseOverrides(
-                paradigms = mapOf(
-                    "начало" to listOf("начало", "начала", "началу", "начало", "началом", "начале"),
-                    "конец" to listOf("конец", "конца", "концу", "конец", "концом", "конце"),
-                ),
-                mistakes = mapOf(
-                    "конеца" to "конец",
-                    "конецу" to "конец",
-                    "конецом" to "конец",
-                    "конеце" to "конец",
-                ),
-            )
-            TemplatingUtils.setSpellingFixes(
-                mapOf("операто" to "оператор", "operato" to "operator"),
-            )
+        // Act & Assert.
+        assertEquals("оператора -", $$"${M.class()}[case='р']".interpret(situation, "RU"))
+        assertEquals("операторе <code>-</code> на позиции 6", $$"${M}[case='п']".interpret(situation, "RU"))
+        assertEquals("литерала массива", $$"${L.class()}[case='р']".interpret(situation, "RU"))
+        assertEquals("литерале массива на позиции 2", $$"${L}[case='п']".interpret(situation, "RU"))
+        assertEquals("операторский блок", model.classes.get("nonMatchingPrefix")!!.getLocalizedName("RU", Case.Gen))
+        assertEquals("оператор-функция", model.classes.get("hyphenated")!!.getLocalizedName("RU", Case.Gen))
+    }
 
-            // Act & Assert.
-            assertEquals("началом функции", "начало функции".toCase(Case.Ins))
-            assertEquals("конца функции", "конец функции".toCase(Case.Gen))
-            assertEquals("концом функции", "конец функции".toCase(Case.Ins))
-            assertEquals("Начала", "Начало".toCase(Case.Gen))
-            assertEquals("оператор сложения", "операто сложения".toCase(Case.Nom))
-        } finally {
-            TemplatingUtils.setCaseOverrides(emptyMap())
-            TemplatingUtils.setSpellingFixes(emptyMap())
-        }
+    /** Значения перечислений с localizedNameCases склоняются через [case='...']. */
+    @Test
+    fun enumValueDeclinesWithCaseForms() {
+        // Arrange.
+        val situation = situation(domain(shop), "RU", "X" to "a")
+
+        // Act & Assert.
+        assertEquals("в красном цвете", $$"в ${X.color}[case='п'] цвете".interpret(situation, "RU"))
+    }
+
+    /** Некорректный localizedNameCases (не 6 форм или не совпадающий префикс) сразу даёт понятную ошибку. */
+    @Test
+    fun invalidLocalizedNameCasesFailsFast() {
+        // Arrange.
+        val wrongCount = domain("""
+            class item [ RU.localizedName = "ваза" ; RU.localizedNameCases = "ваза|вазы|вазе" ; ]
+        """)
+        val wrongPrefix = domain("""
+            class item [ RU.localizedName = "начало блока" ; RU.localizedNameCases = "конец|конца|концу|конец|концом|конце" ; ]
+        """)
+
+        // Act & Assert.
+        assertFailsWith<IllegalArgumentException> { wrongCount.classes.get("item")!!.getLocalizedName("RU", Case.Gen) }
+        assertFailsWith<IllegalArgumentException> { wrongPrefix.classes.get("item")!!.getLocalizedName("RU", Case.Gen) }
+    }
+
+    /** Шаблонизатор поддерживает двойные кавычки, завершающую запятую в [case=...], $X и не трогает обычные квадратные скобки. */
+    @Test
+    fun templateSyntaxHandlesDoubleQuotesTrailingCommaSimpleVarAndLiteralBrackets() {
+        // Arrange.
+        val situation = situation(domain(shop), "RU", "X" to "a")
+
+        // Act & Assert.
+        assertEquals("вес вазы", $$"""вес ${X}[case="р"]""".interpret(situation, "RU"))
+        assertEquals("вес вазы", $$"вес ${X}[case='gen',]".interpret(situation, "RU"))
+        assertEquals("вес вазы", $$"вес ${X}[ case = 'р' , ]".interpret(situation, "RU"))
+        assertEquals("вес вазы", $$"вес $X[case='р']".interpret(situation, "RU"))
+        assertEquals("ваза[0] стоит 5$", $$"${X}[0] стоит 5$".interpret(situation, "RU"))
+        assertEquals("ваза[i] и ваза[a + b]", $$"${X}[i] и ${X}[a + b]".interpret(situation, "RU"))
+    }
+
+    /** Внутри ${...} корректно обрабатываются экранированные идентификаторы LOQI, комментарии и строковые литералы со скобками. */
+    @Test
+    fun interpolationRespectsLoqiBackticksCommentsAndStrings() {
+        // Arrange.
+        val model = domain($$"""
+            class item {
+                obj prop fragile: bool ;
+            } [ RU.localizedName = "предмет" ; ]
+            obj `x'y` : item { fragile = true ; } [ RU.localizedName = "ваза" ; RU.localizedNameCases = "ваза|вазы|вазе|вазу|вазой|вазе" ; ]
+            obj `a}b` : item { fragile = false ; } [ RU.localizedName = "мяч" ; ]
+        """)
+        val situation = situation(model, "RU", "X" to "x'y")
+
+        // Act & Assert.
+        assertEquals("ваза", $$"${obj:`x'y`}".interpret(situation, "RU"))
+        assertEquals("вазы", $$"${obj:`x'y`}[case='р']".interpret(situation, "RU"))
+        assertEquals("мяч", $$"${obj:`a}b`}".interpret(situation, "RU"))
+        assertEquals("ваза", $$"${X /* ' */}".interpret(situation, "RU"))
+        assertEquals("ваза", $$"${X // '\n}".interpret(situation, "RU"))
+        assertEquals("}", $$"${X.fragile ? '}' : ''}".interpret(situation, "RU"))
+    }
+
+    /** Опечатки в имени модификатора, неизвестный падеж или сломанный синтаксис [case=...] дают ошибку, а не утекают в текст. */
+    @Test
+    fun invalidModifierSyntaxFailsFast() {
+        // Arrange.
+        val situation = situation(domain(shop), "RU", "X" to "a")
+
+        // Act & Assert.
+        assertFailsWith<IllegalArgumentException> { $$"${X}[cas='gen']".interpret(situation, "RU") }
+        assertFailsWith<IllegalArgumentException> { $$"${X}[case='unknown']".interpret(situation, "RU") }
+        assertFailsWith<IllegalArgumentException> { $$"${X}[case='gen', foo='bar']".interpret(situation, "RU") }
+        assertFailsWith<IllegalArgumentException> { $$"${X}[case=123]".interpret(situation, "RU") }
+        assertFailsWith<IllegalArgumentException> { $$"${X}[case='gen'".interpret(situation, "RU") }
     }
 
     /** Локализованное имя объекта модели берётся из его метаданных для нужного языка. */

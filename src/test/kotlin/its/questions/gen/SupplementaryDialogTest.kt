@@ -22,13 +22,13 @@ class SupplementaryDialogTest {
 
     private val shop = """
         class item {
-            obj prop weight: int [ RU.localizedName = "вес" ; EN.localizedName = "weight" ; ] ;
-            obj prop fragile: bool [ RU.localizedName = "хрупкость" ; EN.localizedName = "fragility" ; ] ;
-        } [ RU.localizedName = "предмет" ; EN.localizedName = "item" ; ]
-        obj a : item { weight = 5 ; fragile = true ; } [ RU.localizedName = "ваза" ; EN.localizedName = "vase" ; ]
-        obj b : item { weight = 1 ; fragile = false ; } [ RU.localizedName = "коробка" ; EN.localizedName = "box" ; ]
-        obj c : item { weight = 2 ; fragile = true ; } [ RU.localizedName = "чашка" ; EN.localizedName = "cup" ; ]
-        obj d : item { weight = 9 ; fragile = false ; } [ RU.localizedName = "гиря" ; EN.localizedName = "kettlebell" ; ]
+            obj prop weight: int [ RU.localizedName = "вес" ; RU.localizedNameCases = "вес|веса|весу|вес|весом|весе" ; EN.localizedName = "weight" ; ] ;
+            obj prop fragile: bool [ RU.localizedName = "хрупкость" ; RU.localizedNameCases = "хрупкость|хрупкости|хрупкости|хрупкость|хрупкостью|хрупкости" ; EN.localizedName = "fragility" ; ] ;
+        } [ RU.localizedName = "предмет" ; RU.localizedNameCases = "предмет|предмета|предмету|предмет|предметом|предмете" ; EN.localizedName = "item" ; ]
+        obj a : item { weight = 5 ; fragile = true ; } [ RU.localizedName = "ваза" ; RU.localizedNameCases = "ваза|вазы|вазе|вазу|вазой|вазе" ; EN.localizedName = "vase" ; ]
+        obj b : item { weight = 1 ; fragile = false ; } [ RU.localizedName = "коробка" ; RU.localizedNameCases = "коробка|коробки|коробке|коробку|коробкой|коробке" ; EN.localizedName = "box" ; ]
+        obj c : item { weight = 2 ; fragile = true ; } [ RU.localizedName = "чашка" ; RU.localizedNameCases = "чашка|чашки|чашке|чашку|чашкой|чашке" ; EN.localizedName = "cup" ; ]
+        obj d : item { weight = 9 ; fragile = false ; } [ RU.localizedName = "гиря" ; RU.localizedNameCases = "гиря|гири|гире|гирю|гирей|гире" ; EN.localizedName = "kettlebell" ; ]
     """
 
     /**

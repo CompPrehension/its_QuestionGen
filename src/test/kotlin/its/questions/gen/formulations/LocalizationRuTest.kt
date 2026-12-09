@@ -9,6 +9,14 @@ import kotlin.test.assertFalse
 class LocalizationRuTest {
 
     private val latin = Regex("[A-Za-z]")
+    private val color = LocalizedName.parse("цвет", "цвет|цвета|цвету|цвет|цветом|цвете")
+    private val weight = LocalizedName.parse("вес", "вес|веса|весу|вес|весом|весе")
+    private val length = LocalizedName.parse("длина", "длина|длины|длине|длину|длиной|длине")
+    private val valueProp = LocalizedName.parse("значение", "значение|значения|значению|значение|значением|значении")
+    private val unknownProp = LocalizedName("weight")
+    private val vase = LocalizedName.parse("ваза", "ваза|вазы|вазе|вазу|вазой|вазе")
+    private val ball = LocalizedName.parse("мяч", "мяч|мяча|мячу|мяч|мячом|мяче")
+    private val item = LocalizedName.parse("предмет", "предмет|предмета|предмету|предмет|предметом|предмете")
 
     /** Подписи вариантов ответа и столбцов сопоставления. */
     @Test
@@ -127,43 +135,43 @@ class LocalizationRuTest {
     @Test
     fun propertyQuestions() {
         // Act & Assert.
-        assertEquals("Имеет ли цвет вазы значение красный?", LocalizationRU.COMPARE_A_PROPERTY_TO_A_CONSTANT("цвет", "ваза", "красный"))
-        assertEquals("Сравните значение веса вазы со значением 3", LocalizationRU.COMPARE_A_PROPERTY("вес", "ваза", "3"))
-        assertEquals("Каково значение веса вазы?", LocalizationRU.CHECK_OBJ_PROPERTY_OR_CLASS("вес", "ваза"))
-        assertEquals("Сравните вес вазы с весом мяча", LocalizationRU.COMPARE_A_PROPERTY_WITH_SAME_PROPS_OF_DIFF_OBJ("вес", "ваза", "мяч"))
+        assertEquals("Имеет ли цвет вазы значение красный?", LocalizationRU.COMPARE_A_PROPERTY_TO_A_CONSTANT(color, vase, "красный"))
+        assertEquals("Сравните значение веса вазы со значением 3", LocalizationRU.COMPARE_A_PROPERTY(weight, vase, "3"))
+        assertEquals("Каково значение веса вазы?", LocalizationRU.CHECK_OBJ_PROPERTY_OR_CLASS(weight, vase))
+        assertEquals("Сравните вес вазы с весом мяча", LocalizationRU.COMPARE_A_PROPERTY_WITH_SAME_PROPS_OF_DIFF_OBJ(weight, vase, ball))
     }
 
     /** Строгие сравнения с числом: «Больше ли» и «Меньше ли». */
     @Test
     fun strictNumericComparisons() {
         // Act & Assert.
-        assertEquals("Больше ли вес вазы 3?", LocalizationRU.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST("вес", "ваза", "3", ComparisonOperator.Greater))
-        assertEquals("Меньше ли вес вазы 3?", LocalizationRU.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST("вес", "ваза", "3", ComparisonOperator.Less))
+        assertEquals("Больше ли вес вазы 3?", LocalizationRU.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST(weight, vase, "3", ComparisonOperator.Greater))
+        assertEquals("Меньше ли вес вазы 3?", LocalizationRU.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST(weight, vase, "3", ComparisonOperator.Less))
     }
 
     /** Регрессия: нестрогое сравнение спрашивается через противоположное строгое (ответы при этом инвертируются). */
     @Test
     fun nonStrictComparisonsAskOppositeStrict() {
         // Act & Assert.
-        assertEquals("Меньше ли вес вазы 3?", LocalizationRU.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST("вес", "ваза", "3", ComparisonOperator.GreaterEqual))
-        assertEquals("Больше ли вес вазы 3?", LocalizationRU.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST("вес", "ваза", "3", ComparisonOperator.LessEqual))
-        assertEquals("Меньше ли вес вазы веса мяча?", LocalizationRU.COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ("вес", "ваза", "мяч", ComparisonOperator.GreaterEqual))
+        assertEquals("Меньше ли вес вазы 3?", LocalizationRU.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST(weight, vase, "3", ComparisonOperator.GreaterEqual))
+        assertEquals("Больше ли вес вазы 3?", LocalizationRU.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST(weight, vase, "3", ComparisonOperator.LessEqual))
+        assertEquals("Меньше ли вес вазы веса мяча?", LocalizationRU.COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ(weight, vase, ball, ComparisonOperator.GreaterEqual))
     }
 
     /** Сравнение на равенство согласует «Равен/Равна/Равно» с родом названия свойства. */
     @Test
     fun equalityAgreesWithPropertyGender() {
         // Act & Assert.
-        assertEquals("Равен ли вес вазы 3?", LocalizationRU.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST("вес", "ваза", "3", ComparisonOperator.Equal))
-        assertEquals("Равна ли длина вазы 3?", LocalizationRU.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST("длина", "ваза", "3", ComparisonOperator.NotEqual))
-        assertEquals("Равно ли значение вазы 3?", LocalizationRU.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST("значение", "ваза", "3", ComparisonOperator.Equal))
+        assertEquals("Равен ли вес вазы 3?", LocalizationRU.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST(weight, vase, "3", ComparisonOperator.Equal))
+        assertEquals("Равна ли длина вазы 3?", LocalizationRU.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST(length, vase, "3", ComparisonOperator.NotEqual))
+        assertEquals("Равно ли значение вазы 3?", LocalizationRU.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST(valueProp, vase, "3", ComparisonOperator.Equal))
     }
 
     /** Свойство, род которого не определить, сравнивается с числом через «Равно ли». */
     @Test
     fun equalityWithUnknownGenderUsesNeuter() {
         // Act.
-        val text = LocalizationRU.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST("weight", "ваза", "3", ComparisonOperator.Equal)
+        val text = LocalizationRU.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST(unknownProp, vase, "3", ComparisonOperator.Equal)
 
         // Assert.
         assertEquals("Равно ли weight вазы 3?", text)
@@ -173,17 +181,17 @@ class LocalizationRuTest {
     @Test
     fun comparisonOfTwoObjectsProperties() {
         // Act & Assert.
-        assertEquals("Равен ли вес вазы весу мяча?", LocalizationRU.COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ("вес", "ваза", "мяч", ComparisonOperator.Equal))
-        assertEquals("Равна ли длина вазы длине мяча?", LocalizationRU.COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ("длина", "ваза", "мяч", ComparisonOperator.NotEqual))
-        assertEquals("Больше ли вес вазы веса мяча?", LocalizationRU.COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ("вес", "ваза", "мяч", ComparisonOperator.Greater))
-        assertEquals("Меньше ли вес вазы веса мяча?", LocalizationRU.COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ("вес", "ваза", "мяч", ComparisonOperator.Less))
+        assertEquals("Равен ли вес вазы весу мяча?", LocalizationRU.COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ(weight, vase, ball, ComparisonOperator.Equal))
+        assertEquals("Равна ли длина вазы длине мяча?", LocalizationRU.COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ(length, vase, ball, ComparisonOperator.NotEqual))
+        assertEquals("Больше ли вес вазы веса мяча?", LocalizationRU.COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ(weight, vase, ball, ComparisonOperator.Greater))
+        assertEquals("Меньше ли вес вазы веса мяча?", LocalizationRU.COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ(weight, vase, ball, ComparisonOperator.Less))
     }
 
     /** Регрессия: при неопределимом роде свойства вопрос о равенстве свойств двух объектов формулируется целиком. */
     @Test
     fun comparisonOfTwoObjectsWithUnknownGenderIsFullQuestion() {
         // Act.
-        val text = LocalizationRU.COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ("weight", "ваза", "мяч", ComparisonOperator.Equal)
+        val text = LocalizationRU.COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ(unknownProp, vase, ball, ComparisonOperator.Equal)
 
         // Assert.
         assertEquals("Равно ли weight вазы weight мяча?", text)
@@ -193,18 +201,18 @@ class LocalizationRuTest {
     @Test
     fun classQuestions() {
         // Act & Assert.
-        assertEquals("Каким предметом является ваза?", LocalizationRU.CHECK_OBJECT_CLASS("предмет", "ваза"))
-        assertEquals("Является ли ваза предметом?", LocalizationRU.IS_OBJ_A_CLASS("предмет", "ваза"))
-        assertEquals("У вазы больше", LocalizationRU.GREATER_THAN("ваза"))
+        assertEquals("Каким предметом является ваза?", LocalizationRU.CHECK_OBJECT_CLASS(item, vase))
+        assertEquals("Является ли ваза предметом?", LocalizationRU.IS_OBJ_A_CLASS(item, vase))
+        assertEquals("У вазы больше", LocalizationRU.GREATER_THAN(vase))
     }
 
     /** Утверждения для объяснений о свойствах и классах. */
     @Test
     fun assertions() {
         // Act & Assert.
-        assertEquals("вес вазы имеет значение 5", LocalizationRU.COMPARE_PROP_EXPL("вес", "ваза", "5"))
-        assertEquals("ваза является предметом", LocalizationRU.CHECK_OBJ_CLASS_EXPL("предмет", "ваза"))
-        assertEquals("вес вазы имеет значение 5", LocalizationRU.DEFAULT_PROP_ASSERTION("вес", "ваза", "5"))
+        assertEquals("вес вазы имеет значение 5", LocalizationRU.COMPARE_PROP_EXPL(weight, vase, "5"))
+        assertEquals("ваза является предметом", LocalizationRU.CHECK_OBJ_CLASS_EXPL(item, vase))
+        assertEquals("вес вазы имеет значение 5", LocalizationRU.DEFAULT_PROP_ASSERTION(weight, vase, "5"))
     }
 
     /** Регрессия: утверждения о двух объектах соединяются кириллической «а», без латиницы. */

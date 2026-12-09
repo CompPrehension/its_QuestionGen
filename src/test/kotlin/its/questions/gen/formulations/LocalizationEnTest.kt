@@ -129,11 +129,13 @@ class LocalizationEnTest {
         )
     }
 
+    private fun name(text: String) = LocalizedName(text)
+
     /** Регрессия: вопрос о сравнении значения свойства называет свойство, а не его значение. */
     @Test
     fun propertyComparisonQuestionNamesProperty() {
         // Act.
-        val text = LocalizationEN.COMPARE_A_PROPERTY("weight", "vase", "3")
+        val text = LocalizationEN.COMPARE_A_PROPERTY(name("weight"), name("vase"), "3")
 
         // Assert.
         assertEquals("Compare the value of weight of vase with value 3", text)
@@ -143,55 +145,55 @@ class LocalizationEnTest {
     @Test
     fun propertyQuestions() {
         // Act & Assert.
-        assertEquals("Is color of vase equal to red?", LocalizationEN.COMPARE_A_PROPERTY_TO_A_CONSTANT("color", "vase", "red"))
-        assertEquals("What is the weight of vase?", LocalizationEN.CHECK_OBJ_PROPERTY_OR_CLASS("weight", "vase"))
-        assertEquals("Compare weight of vase with weight of ball", LocalizationEN.COMPARE_A_PROPERTY_WITH_SAME_PROPS_OF_DIFF_OBJ("weight", "vase", "ball"))
+        assertEquals("Is color of vase equal to red?", LocalizationEN.COMPARE_A_PROPERTY_TO_A_CONSTANT(name("color"), name("vase"), "red"))
+        assertEquals("What is the weight of vase?", LocalizationEN.CHECK_OBJ_PROPERTY_OR_CLASS(name("weight"), name("vase")))
+        assertEquals("Compare weight of vase with weight of ball", LocalizationEN.COMPARE_A_PROPERTY_WITH_SAME_PROPS_OF_DIFF_OBJ(name("weight"), name("vase"), name("ball")))
     }
 
     /** Строгие сравнения и равенство с числом. */
     @Test
     fun numericComparisons() {
         // Act & Assert.
-        assertEquals("Is weight of vase greater than 3?", LocalizationEN.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST("weight", "vase", "3", ComparisonOperator.Greater))
-        assertEquals("Is weight of vase less than 3?", LocalizationEN.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST("weight", "vase", "3", ComparisonOperator.Less))
-        assertEquals("Is weight of vase equal to 3?", LocalizationEN.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST("weight", "vase", "3", ComparisonOperator.Equal))
-        assertEquals("Is weight of vase equal to 3?", LocalizationEN.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST("weight", "vase", "3", ComparisonOperator.NotEqual))
+        assertEquals("Is weight of vase greater than 3?", LocalizationEN.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST(name("weight"), name("vase"), "3", ComparisonOperator.Greater))
+        assertEquals("Is weight of vase less than 3?", LocalizationEN.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST(name("weight"), name("vase"), "3", ComparisonOperator.Less))
+        assertEquals("Is weight of vase equal to 3?", LocalizationEN.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST(name("weight"), name("vase"), "3", ComparisonOperator.Equal))
+        assertEquals("Is weight of vase equal to 3?", LocalizationEN.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST(name("weight"), name("vase"), "3", ComparisonOperator.NotEqual))
     }
 
     /** Регрессия: нестрогое сравнение спрашивается через противоположное строгое (ответы при этом инвертируются). */
     @Test
     fun nonStrictComparisonsAskOppositeStrict() {
         // Act & Assert.
-        assertEquals("Is weight of vase less than 3?", LocalizationEN.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST("weight", "vase", "3", ComparisonOperator.GreaterEqual))
-        assertEquals("Is weight of vase greater than 3?", LocalizationEN.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST("weight", "vase", "3", ComparisonOperator.LessEqual))
-        assertEquals("Is weight of vase less than that of ball?", LocalizationEN.COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ("weight", "vase", "ball", ComparisonOperator.GreaterEqual))
+        assertEquals("Is weight of vase less than 3?", LocalizationEN.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST(name("weight"), name("vase"), "3", ComparisonOperator.GreaterEqual))
+        assertEquals("Is weight of vase greater than 3?", LocalizationEN.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST(name("weight"), name("vase"), "3", ComparisonOperator.LessEqual))
+        assertEquals("Is weight of vase less than that of ball?", LocalizationEN.COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ(name("weight"), name("vase"), name("ball"), ComparisonOperator.GreaterEqual))
     }
 
     /** Сравнение свойств двух объектов. */
     @Test
     fun comparisonOfTwoObjectsProperties() {
         // Act & Assert.
-        assertEquals("Is weight of vase greater than that of ball?", LocalizationEN.COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ("weight", "vase", "ball", ComparisonOperator.Greater))
-        assertEquals("Is weight of vase equal to that of ball?", LocalizationEN.COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ("weight", "vase", "ball", ComparisonOperator.Equal))
+        assertEquals("Is weight of vase greater than that of ball?", LocalizationEN.COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ(name("weight"), name("vase"), name("ball"), ComparisonOperator.Greater))
+        assertEquals("Is weight of vase equal to that of ball?", LocalizationEN.COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ(name("weight"), name("vase"), name("ball"), ComparisonOperator.Equal))
     }
 
     /** Вопросы и утверждения о классе объекта выбирают артикль a/an по первой букве класса. */
     @Test
     fun classPhrasesChooseArticle() {
         // Act & Assert.
-        assertEquals("Which item is vase?", LocalizationEN.CHECK_OBJECT_CLASS("item", "vase"))
-        assertEquals("Is vase an item?", LocalizationEN.IS_OBJ_A_CLASS("item", "vase"))
-        assertEquals("Is vase a toy?", LocalizationEN.IS_OBJ_A_CLASS("toy", "vase"))
-        assertEquals("vase is an Object", LocalizationEN.CHECK_OBJ_CLASS_EXPL("Object", "vase"))
-        assertEquals("vase is a box", LocalizationEN.CHECK_OBJ_CLASS_EXPL("box", "vase"))
-        assertEquals("It's greater for vase", LocalizationEN.GREATER_THAN("vase"))
+        assertEquals("Which item is vase?", LocalizationEN.CHECK_OBJECT_CLASS(name("item"), name("vase")))
+        assertEquals("Is vase an item?", LocalizationEN.IS_OBJ_A_CLASS(name("item"), name("vase")))
+        assertEquals("Is vase a toy?", LocalizationEN.IS_OBJ_A_CLASS(name("toy"), name("vase")))
+        assertEquals("vase is an Object", LocalizationEN.CHECK_OBJ_CLASS_EXPL(name("Object"), name("vase")))
+        assertEquals("vase is a box", LocalizationEN.CHECK_OBJ_CLASS_EXPL(name("box"), name("vase")))
+        assertEquals("It's greater for vase", LocalizationEN.GREATER_THAN(name("vase")))
     }
 
     /** Утверждения для объяснений о свойствах. */
     @Test
     fun assertions() {
         // Act & Assert.
-        assertEquals("weight of vase is 5", LocalizationEN.COMPARE_PROP_EXPL("weight", "vase", "5"))
+        assertEquals("weight of vase is 5", LocalizationEN.COMPARE_PROP_EXPL(name("weight"), name("vase"), "5"))
         assertEquals("weight of vase is 5 and weight of ball is 1", LocalizationEN.COMPARE_PROP_OF_DIFF_OBJS_EXPL("weight of vase is 5", "weight of ball is 1"))
     }
 
@@ -199,7 +201,7 @@ class LocalizationEnTest {
     @Test
     fun defaultPropertyAssertionHasOf() {
         // Act.
-        val text = LocalizationEN.DEFAULT_PROP_ASSERTION("weight", "vase", "5")
+        val text = LocalizationEN.DEFAULT_PROP_ASSERTION(name("weight"), name("vase"), "5")
 
         // Assert.
         assertEquals("the value of weight of vase is 5", text)

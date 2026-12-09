@@ -31,13 +31,13 @@ class SequentialStrategyAggregationTest {
 
     private val shop = """
         class item {
-            obj prop weight: int [ RU.localizedName = "вес" ; ] ;
-            obj prop price: int [ RU.localizedName = "цена" ; ] ;
+            obj prop weight: int [ RU.localizedName = "вес" ; RU.localizedNameCases = "вес|веса|весу|вес|весом|весе" ; ] ;
+            obj prop price: int [ RU.localizedName = "цена" ; RU.localizedNameCases = "цена|цены|цене|цену|ценой|цене" ; ] ;
             obj prop fragile: bool [ RU.localizedName = "хрупкость" ; ] ;
         } [ RU.localizedName = "предмет" ; ]
-        obj a : item { weight = 5 ; price = 10 ; fragile = true ; } [ RU.localizedName = "ваза" ; ]
-        obj b : item { weight = 1 ; price = 10 ; fragile = false ; } [ RU.localizedName = "коробка" ; ]
-        obj c : item { weight = 1 ; price = 10 ; fragile = true ; } [ RU.localizedName = "чашка" ; ]
+        obj a : item { weight = 5 ; price = 10 ; fragile = true ; } [ RU.localizedName = "ваза" ; RU.localizedNameCases = "ваза|вазы|вазе|вазу|вазой|вазе" ; ]
+        obj b : item { weight = 1 ; price = 10 ; fragile = false ; } [ RU.localizedName = "коробка" ; RU.localizedNameCases = "коробка|коробки|коробке|коробку|коробкой|коробке" ; ]
+        obj c : item { weight = 1 ; price = 10 ; fragile = true ; } [ RU.localizedName = "чашка" ; RU.localizedNameCases = "чашка|чашки|чашке|чашку|чашкой|чашке" ; ]
     """
 
     /** После сопоставления спрашивается итог узла; неверный итог объясняется правилом агрегации без паузы. */

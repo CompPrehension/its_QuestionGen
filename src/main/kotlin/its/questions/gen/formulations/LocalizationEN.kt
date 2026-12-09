@@ -68,8 +68,8 @@ object LocalizationEN : Localization {
     override fun SIM_AGGREGATION_NULL_EXPLANATION(branchesDescription: String): String =
         "That's incorrect, because in this case none of the factors mentioned (${branchesDescription}) " + "affect the decision, which means that no definite result can be determined at this stage."
 
-    override fun COMPARE_A_PROPERTY_TO_A_CONSTANT(propertyName: String, objName: String, propertyVal: String) : String {
-        return "Is $propertyName of $objName equal to $propertyVal?"
+    override fun COMPARE_A_PROPERTY_TO_A_CONSTANT(propertyName: LocalizedName, objName: LocalizedName, propertyVal: String): String {
+        return "Is ${propertyName.nominative} of ${objName.nominative} equal to $propertyVal?"
     }
 
     // для <= и >= описание инвертировано
@@ -83,65 +83,65 @@ object LocalizationEN : Localization {
     )
 
     override fun COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST(
-        propertyName: String,
-        objName: String,
+        propertyName: LocalizedName,
+        objName: LocalizedName,
         propertyVal: String,
         operator: CompareWithComparisonOperator.ComparisonOperator
     ): String {
-        return "Is $propertyName of $objName ${operatorMap[operator]} $propertyVal?"
+        return "Is ${propertyName.nominative} of ${objName.nominative} ${operatorMap[operator]} $propertyVal?"
     }
 
-    override fun COMPARE_A_PROPERTY(propertyName: String, objName: String, propertyVal: String): String {
-        return "Compare the value of $propertyName of $objName with value $propertyVal"
+    override fun COMPARE_A_PROPERTY(propertyName: LocalizedName, objName: LocalizedName, propertyVal: String): String {
+        return "Compare the value of ${propertyName.nominative} of ${objName.nominative} with value $propertyVal"
     }
 
-    override fun CHECK_OBJ_PROPERTY_OR_CLASS(propertyName: String, objName: String): String {
-        return "What is the $propertyName of $objName?"
+    override fun CHECK_OBJ_PROPERTY_OR_CLASS(propertyName: LocalizedName, objName: LocalizedName): String {
+        return "What is the ${propertyName.nominative} of ${objName.nominative}?"
     }
 
     override fun COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ(
-        propertyName: String,
-        objName1: String,
-        objName2: String,
+        propertyName: LocalizedName,
+        objName1: LocalizedName,
+        objName2: LocalizedName,
         operator: CompareWithComparisonOperator.ComparisonOperator
     ): String {
-        return "Is $propertyName of $objName1 ${operatorMap[operator]} that of $objName2?"
+        return "Is ${propertyName.nominative} of ${objName1.nominative} ${operatorMap[operator]} that of ${objName2.nominative}?"
     }
 
     override fun COMPARE_A_PROPERTY_WITH_SAME_PROPS_OF_DIFF_OBJ(
-        propertyName: String,
-        objName1: String,
-        objName2: String
+        propertyName: LocalizedName,
+        objName1: LocalizedName,
+        objName2: LocalizedName
     ): String {
-        return "Compare $propertyName of $objName1 with $propertyName of $objName2"
+        return "Compare ${propertyName.nominative} of ${objName1.nominative} with ${propertyName.nominative} of ${objName2.nominative}"
     }
 
-    override fun CHECK_OBJECT_CLASS(className: String, objName: String): String {
-        return "Which $className is $objName?"
+    override fun CHECK_OBJECT_CLASS(className: LocalizedName, objName: LocalizedName): String {
+        return "Which ${className.nominative} is ${objName.nominative}?"
     }
 
-    override fun IS_OBJ_A_CLASS(className: String, objName: String): String {
-        return "Is $objName ${if (startsWithVowel(className)) "an" else "a"} $className?"
+    override fun IS_OBJ_A_CLASS(className: LocalizedName, objName: LocalizedName): String {
+        return "Is ${objName.nominative} ${if (startsWithVowel(className.nominative)) "an" else "a"} ${className.nominative}?"
     }
 
-    override fun GREATER_THAN(objName: String): String {
-        return "It's greater for $objName"
+    override fun GREATER_THAN(objName: LocalizedName): String {
+        return "It's greater for ${objName.nominative}"
     }
 
-    override fun COMPARE_PROP_EXPL(propertyName: String, objName: String, value: String): String {
-        return "$propertyName of $objName is $value"
+    override fun COMPARE_PROP_EXPL(propertyName: LocalizedName, objName: LocalizedName, value: String): String {
+        return "${propertyName.nominative} of ${objName.nominative} is $value"
     }
 
-    override fun CHECK_OBJ_CLASS_EXPL(className: String, objName: String): String {
-        return "$objName is ${if (startsWithVowel(className)) "an" else "a"} $className"
+    override fun CHECK_OBJ_CLASS_EXPL(className: LocalizedName, objName: LocalizedName): String {
+        return "${objName.nominative} is ${if (startsWithVowel(className.nominative)) "an" else "a"} ${className.nominative}"
     }
 
     override fun COMPARE_PROP_OF_DIFF_OBJS_EXPL(firstStatement: String, secondStatement: String): String {
         return "$firstStatement and $secondStatement"
     }
 
-    override fun DEFAULT_PROP_ASSERTION(propertyName: String, objName: String, value: String): String {
-        return "the value of $propertyName of $objName is $value"
+    override fun DEFAULT_PROP_ASSERTION(propertyName: LocalizedName, objName: LocalizedName, value: String): String {
+        return "the value of ${propertyName.nominative} of ${objName.nominative} is $value"
     }
 
     fun startsWithVowel(word: String): Boolean {

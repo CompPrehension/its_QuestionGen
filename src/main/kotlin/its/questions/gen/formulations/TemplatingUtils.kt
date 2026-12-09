@@ -1,8 +1,6 @@
 package its.questions.gen.formulations
 
-import com.github.max_person.templating.InterpretationData
-import com.github.max_person.templating.Template
-import com.github.max_person.templating.TemplatingModifier
+import its.model.definition.ClassInheritorDef
 import its.model.definition.DomainDefWithMeta
 import its.model.definition.DomainModel
 import its.model.definition.DomainRef
@@ -15,204 +13,62 @@ import its.questions.gen.formulations.v2.generation.GigaChatAPI
 import its.questions.gen.formulations.v2.generation.QuestionGeneratorFabric
 import its.questions.gen.visitors.declaredVariableTypes
 import its.reasoner.LearningSituation
-import padeg.lib.Padeg
 
 object TemplatingUtils {
 
+    private const val LOCALIZED_NAME_META = "localizedName"
+    private const val LOCALIZED_NAME_CASES_META = "localizedNameCases"
+    private val whitespaceRegex = Regex("\\s+")
+
     @JvmStatic
-    fun DomainDefWithMeta<*>.getLocalizedName(localizationCode : String) : String {
-        return this.metadata[localizationCode, "localizedName"]
+    fun DomainDefWithMeta<*>.resolveLocalizedName(localizationCode: String): LocalizedName {
+        val nominative = this.metadata[localizationCode, LOCALIZED_NAME_META]
             ?.toString()
             ?: throw IllegalArgumentException("'$this' doesn't have a $localizationCode localized name")
-    }
-
-    @JvmStatic
-    fun <T : DomainDefWithMeta<T>> DomainRef<T>.getLocalizedName(domainModel : DomainModel, localizationCode : String) : String {
-        return this.findInOrUnknown(domainModel).getLocalizedName(localizationCode)
-    }
-
-    /** HTML-подобные теги. Содержимое элемента в склонение не отдаётся. */
-    private val htmlTagRegex = Regex("""</?[^<>]+>""")
-
-    /**
-     * Парадигмы лемм и правки после склонения. Задаётся снаружи (обычно один раз при старте);
-     */
-    @Volatile
-    private var caseParadigms: Map<String, List<String>> = emptyMap()
-
-    /** Ошибочная форма Padeg → лемма из [caseParadigms]. */
-    @Volatile
-    private var padegMistakes: Map<String, String> = emptyMap()
-
-    @Volatile
-    private var spellingFixes: Map<String, String> = emptyMap()
-
-    /**
-     * Задать исключения правил склонения вручную в формате: лемма → ровно 6 форм (Nom…Pre).
-     * [mistakes] — что ожидается от склонения в формате: ошибочное слово -> его лемма.
-     * Полностью заменяет предыдущие парадигмы и mistakes.
-     */
-    @JvmStatic
-    @JvmOverloads
-    fun setCaseOverrides(
-        paradigms: Map<String, List<String>>,
-        mistakes: Map<String, String> = emptyMap(),
-    ) {
-        require(paradigms.values.all { it.size == Case.entries.size }) {
-            "Each paradigm must have ${Case.entries.size} forms (Nom…Pre)"
+        val ownCases = this.metadata[localizationCode, LOCALIZED_NAME_CASES_META]?.toString()
+        if (ownCases != null) {
+            return LocalizedName.parse(nominative, ownCases)
         }
-        caseParadigms = paradigms.mapKeys { it.key.lowercase() }
-            .mapValues { (_, forms) -> forms.map { it.lowercase() } }
-        padegMistakes = mistakes.mapKeys { it.key.lowercase() }
-            .mapValues { it.value.lowercase() }
-    }
-
-    /** Автоматические замены без учета падежа. */
-    @JvmStatic
-    fun setSpellingFixes(fixes: Map<String, String>) {
-        spellingFixes = fixes.mapKeys { it.key.lowercase() }
-            .mapValues { it.value.lowercase() }
-    }
-
-    private fun String.replaceWordPreserveCase(wrong: String, correct: String): String {
-        val pattern = Regex("""(?<!\p{L})${Regex.escape(wrong)}(?!\p{L})""", RegexOption.IGNORE_CASE)
-        return pattern.replace(this) { match ->
-            val matched = match.value
-            when {
-                matched.all { !it.isLetter() || it.isUpperCase() } -> correct.uppercase()
-                matched.first().isUpperCase() -> correct.replaceFirstChar { it.uppercaseChar() }
-                else -> correct
-            }
-        }
-    }
-
-    private fun String.applyCaseOverrides(case: Case): String {
-        var result = this
-        val paradigms = caseParadigms
-        val mistakes = padegMistakes
-        for ((lemma, forms) in paradigms) {
-            val correct = forms[case.ordinal]
-            val wrongForms = buildSet {
-                add(lemma)
-                addAll(forms)
-                mistakes.forEach { (mistake, targetLemma) ->
-                    if (targetLemma == lemma) add(mistake)
-                }
-            }.filter { it != correct }
-            for (wrong in wrongForms) {
-                result = result.replaceWordPreserveCase(wrong, correct)
-            }
-        }
-        for ((wrong, correct) in spellingFixes) {
-            result = result.replaceWordPreserveCase(wrong, correct)
-        }
-        return result
-    }
-
-    private fun String.declineWithPadeg(caseNum: Int, case: Case): String =
-        Padeg.getAppointmentPadeg(this, caseNum)
-            .replace(Regex("\\s+"), " ")
-            .applyCaseOverrides(case)
-
-    @JvmStatic
-    fun String.toCase(case: Case?) : String{
-        val resolvedCase = case ?: Case.Nom
-        val caseNum = resolvedCase.ordinal + 1
-        val spans = topLevelTagSpans(this)
-        if (spans.isEmpty()) {
-            return declineWithPadeg(caseNum, resolvedCase)
-        }
-
-        // Элемент целиком заменяется одним словом: Padeg склоняет фразу вокруг, не код внутри.
-        val elements = ArrayList<String>(spans.size)
-        val tokens = ArrayList<String>(spans.size)
-        val masked = StringBuilder()
-        var last = 0
-        for ((index, span) in spans.withIndex()) {
-            val (start, end) = span
-            masked.append(substring(last, start))
-            var token = "xq${index}tag"
-            while (contains(token) || tokens.contains(token)) token += "z"
-            tokens += token
-            elements += substring(start, end)
-            masked.append(token)
-            last = end
-        }
-        masked.append(substring(last))
-        var declined = masked.toString().declineWithPadeg(caseNum, resolvedCase)
-        for (index in elements.indices) {
-            declined = declined.replace(tokens[index], elements[index])
-        }
-        return declined
-    }
-
-    /** Элемент целиком, от открывающего тега до парного закрывающего. Вложенные внутрь не попадают. */
-    private fun topLevelTagSpans(text: String): List<Pair<Int, Int>> {
-        val tags = htmlTagRegex.findAll(text).toList()
-        if (tags.isEmpty()) return emptyList()
-        val spans = mutableListOf<Pair<Int, Int>>()
-        var i = 0
-        while (i < tags.size) {
-            val open = tags[i]
-            val openName = htmlTagName(open.value)
-            val isClose = open.value.startsWith("</")
-            val isEmpty = open.value.endsWith("/>")
-            if (isClose || isEmpty || openName.isEmpty()) {
-                spans += open.range.first to open.range.last + 1
-                i++
-                continue
-            }
-            var depth = 1
-            var closeAt = -1
-            var j = i + 1
-            while (j < tags.size) {
-                val tag = tags[j]
-                if (htmlTagName(tag.value) == openName) {
-                    if (tag.value.startsWith("</")) {
-                        depth--
-                        if (depth == 0) {
-                            closeAt = j
-                            break
-                        }
-                    } else if (!tag.value.endsWith("/>")) {
-                        depth++
+        if (this is ClassInheritorDef<*>) {
+            var ancestor = this.parentClass
+            while (ancestor != null) {
+                val ancestorCases = ancestor.metadata[localizationCode, LOCALIZED_NAME_CASES_META]?.toString()
+                if (ancestorCases != null) {
+                    val forms = LocalizedName.parseCaseForms(ancestorCases)
+                    if (LocalizedName.matchesPrefix(nominative, forms[0])) {
+                        return LocalizedName(nominative, forms)
                     }
                 }
-                j++
-            }
-            if (closeAt < 0) {
-                spans += open.range.first to open.range.last + 1
-                i++
-            } else {
-                spans += open.range.first to tags[closeAt].range.last + 1
-                i = closeAt + 1
+                ancestor = ancestor.parentClass
             }
         }
-        return spans
-    }
-
-    private fun htmlTagName(tag: String): String {
-        var body = tag.removePrefix("</").removePrefix("<").removeSuffix(">")
-        if (body.endsWith("/")) body = body.dropLast(1)
-        return body.trim().takeWhile { it.isLetterOrDigit() || it == '-' || it == ':' }.lowercase()
+        return LocalizedName(nominative)
     }
 
     @JvmStatic
-    fun String.capitalize() : String{
+    @JvmOverloads
+    fun DomainDefWithMeta<*>.getLocalizedName(localizationCode: String, case: Case? = null): String {
+        return resolveLocalizedName(localizationCode).inCase(case)
+    }
+
+    @JvmStatic
+    @JvmOverloads
+    fun <T : DomainDefWithMeta<T>> DomainRef<T>.getLocalizedName(
+        domainModel: DomainModel,
+        localizationCode: String,
+        case: Case? = null,
+    ): String {
+        return this.findInOrUnknown(domainModel).getLocalizedName(localizationCode, case)
+    }
+
+    @JvmStatic
+    fun String.capitalize(): String {
         return this.replaceFirstChar { it.uppercaseChar() }
     }
 
-
     @JvmStatic
-    private fun String.cleanup() : String{
-        return this.replace(Regex("\\s+"), " ")
-    }
-
-    private object TemplateModifier{
-        @TemplatingModifier
-        fun String.case(case : String) : String {
-            return this.toCase(Case.fromString(case))
-        }
+    private fun String.cleanup(): String {
+        return this.replace(whitespaceRegex, " ")
     }
 
     @JvmStatic
@@ -220,16 +76,8 @@ object TemplatingUtils {
         learningSituation: LearningSituation,
         localizationCode: String,
         contextVars: Map<String, Any> = emptyMap(),
-    ) : String{
-        val parse = Template(this, OperatorTemplateParser)
-        val parsed = parse.interpret(
-            InterpretationData()
-                .withModifierObj(TemplateModifier)
-                .withVar(OperatorTemplateParser.LEARNING_SITUATION, learningSituation)
-                .withVar(OperatorTemplateParser.LOCALIZATION_CODE, localizationCode)
-                .withVar(OperatorTemplateParser.CONTEXT_VARS, contextVars)
-        ).cleanup()
-        return parsed
+    ): String {
+        return OperatorTemplateParser.interpret(this, learningSituation, localizationCode, contextVars).cleanup()
     }
 
     @JvmStatic

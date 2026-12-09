@@ -9,7 +9,7 @@ import its.model.expressions.operators.Compare
 import its.model.expressions.operators.CompareWithComparisonOperator
 import its.model.expressions.operators.GetPropertyValue
 import its.questions.gen.formulations.Localization
-import its.questions.gen.formulations.TemplatingUtils.getLocalizedName
+import its.questions.gen.formulations.TemplatingUtils.resolveLocalizedName
 import its.questions.gen.formulations.TemplatingUtils.interpret
 import its.questions.gen.formulations.TemplatingUtils.interpretTopLevel
 import its.questions.gen.formulations.TemplatingUtils.topLevelLlmCleanup
@@ -83,9 +83,9 @@ open class CompareWithConstantContext(
         }
         val obj = objExpr.use(OperatorReasoner.defaultReasoner(learningSituation)) as Obj
         return localization.COMPARE_A_PROPERTY_TO_A_CONSTANT(
-            propertyDef.getLocalizedName(localization.codePrefix),
+            propertyDef.resolveLocalizedName(localization.codePrefix),
             obj.findIn(learningSituation.domainModel)!!
-                .getLocalizedName(localization.codePrefix),
+                .resolveLocalizedName(localization.codePrefix),
             valueConstant.value.toLocalizedString(learningSituation, localization.codePrefix)
         ).topLevelLlmCleanup()
     }
@@ -137,9 +137,9 @@ open class CompareWithConstantContext(
         }
         return localization.THATS_INCORRECT_BECAUSE(
             localization.COMPARE_PROP_EXPL(
-                propertyDef.getLocalizedName(localization.codePrefix),
+                propertyDef.resolveLocalizedName(localization.codePrefix),
                 obj.findIn(learningSituation.domainModel)!!
-                    .getLocalizedName(localization.codePrefix),
+                    .resolveLocalizedName(localization.codePrefix),
                 value.toLocalizedString(learningSituation, localization.codePrefix)
             )
         ).topLevelLlmCleanup()

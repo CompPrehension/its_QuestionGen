@@ -68,33 +68,45 @@ sealed interface Localization {
 
     fun SIM_AGGREGATION_NULL_EXPLANATION(branchesDescription: String): String
 
-    fun COMPARE_A_PROPERTY_TO_A_CONSTANT(propertyName : String, objName : String, propertyVal : String) : String
+    fun COMPARE_A_PROPERTY_TO_A_CONSTANT(propertyName: LocalizedName, objName: LocalizedName, propertyVal: String): String
 
-    fun COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST(propertyName : String, objName : String, propertyVal : String,
-                                              operator : CompareWithComparisonOperator.ComparisonOperator) : String
+    fun COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST(
+        propertyName: LocalizedName,
+        objName: LocalizedName,
+        propertyVal: String,
+        operator: CompareWithComparisonOperator.ComparisonOperator,
+    ): String
 
-    fun COMPARE_A_PROPERTY(propertyName: String, objName : String, propertyVal : String) : String
+    fun COMPARE_A_PROPERTY(propertyName: LocalizedName, objName: LocalizedName, propertyVal: String): String
 
-    fun CHECK_OBJ_PROPERTY_OR_CLASS(propertyName: String, objName: String) : String
+    fun CHECK_OBJ_PROPERTY_OR_CLASS(propertyName: LocalizedName, objName: LocalizedName): String
 
-    fun COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ(propertyName: String, objName1: String, objName2: String,
-                                            operator: CompareWithComparisonOperator.ComparisonOperator) : String
+    fun COMPARE_WITH_SAME_PROPS_OF_DIFF_OBJ(
+        propertyName: LocalizedName,
+        objName1: LocalizedName,
+        objName2: LocalizedName,
+        operator: CompareWithComparisonOperator.ComparisonOperator,
+    ): String
 
-    fun COMPARE_A_PROPERTY_WITH_SAME_PROPS_OF_DIFF_OBJ(propertyName: String, objName1: String, objName2: String) : String
+    fun COMPARE_A_PROPERTY_WITH_SAME_PROPS_OF_DIFF_OBJ(
+        propertyName: LocalizedName,
+        objName1: LocalizedName,
+        objName2: LocalizedName,
+    ): String
 
-    fun CHECK_OBJECT_CLASS(className : String, objName: String) : String
+    fun CHECK_OBJECT_CLASS(className: LocalizedName, objName: LocalizedName): String
 
-    fun IS_OBJ_A_CLASS(className : String, objName: String) : String
+    fun IS_OBJ_A_CLASS(className: LocalizedName, objName: LocalizedName): String
 
-    fun GREATER_THAN(objName: String) : String
+    fun GREATER_THAN(objName: LocalizedName): String
 
-    fun COMPARE_PROP_EXPL(propertyName: String, objName: String, value: String) : String
+    fun COMPARE_PROP_EXPL(propertyName: LocalizedName, objName: LocalizedName, value: String): String
 
-    fun CHECK_OBJ_CLASS_EXPL(className : String, objName: String) : String
+    fun CHECK_OBJ_CLASS_EXPL(className: LocalizedName, objName: LocalizedName): String
 
-    fun COMPARE_PROP_OF_DIFF_OBJS_EXPL(firstStatement: String, secondStatement: String) : String
+    fun COMPARE_PROP_OF_DIFF_OBJS_EXPL(firstStatement: String, secondStatement: String): String
 
-    fun DEFAULT_PROP_ASSERTION(propertyName: String, objName: String, value: String) : String
+    fun DEFAULT_PROP_ASSERTION(propertyName: LocalizedName, objName: LocalizedName, value: String): String
 
     companion object _static{
         @JvmStatic

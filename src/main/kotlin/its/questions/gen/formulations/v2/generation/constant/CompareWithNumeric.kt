@@ -8,7 +8,7 @@ import its.model.expressions.Operator
 import its.model.expressions.literals.ValueLiteral
 import its.model.expressions.operators.CompareWithComparisonOperator
 import its.questions.gen.formulations.Localization
-import its.questions.gen.formulations.TemplatingUtils.getLocalizedName
+import its.questions.gen.formulations.TemplatingUtils.resolveLocalizedName
 import its.questions.gen.formulations.TemplatingUtils.topLevelLlmCleanup
 import its.questions.gen.visitors.ValueToAnswerString.toLocalizedString
 import its.reasoner.LearningSituation
@@ -47,19 +47,19 @@ class CompareWithNumericConstantContext(
                 }
             }
             return localization.COMPARE_A_PROPERTY_TO_A_NUMERIC_CONST(
-                propertyDef.getLocalizedName(localization.codePrefix), // получение названия свойства
+                propertyDef.resolveLocalizedName(localization.codePrefix), // получение названия свойства
                 (objExpr.use(OperatorReasoner.defaultReasoner(learningSituation)) as Obj)
                     .findIn(learningSituation.domainModel)!!
-                    .getLocalizedName(localization.codePrefix), // получение имени объекта, записанного в переменную
+                    .resolveLocalizedName(localization.codePrefix), // получение имени объекта, записанного в переменную
                 valueConstant.value.toLocalizedString(learningSituation, localization.codePrefix), // получение значения константы
                 operator // получение оператора
             ).topLevelLlmCleanup()
         } else {
             return localization.COMPARE_A_PROPERTY(
-                propertyDef.getLocalizedName(localization.codePrefix), // получение названия свойства
+                propertyDef.resolveLocalizedName(localization.codePrefix), // получение названия свойства
                 (objExpr.use(OperatorReasoner.defaultReasoner(learningSituation)) as Obj)
                     .findIn(learningSituation.domainModel)!!
-                    .getLocalizedName(localization.codePrefix), // получение имени объекта, записанного в переменную
+                    .resolveLocalizedName(localization.codePrefix), // получение имени объекта, записанного в переменную
                 valueConstant.value.toLocalizedString(learningSituation, localization.codePrefix) // получение значения константы
             ).topLevelLlmCleanup()
         }

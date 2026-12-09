@@ -6,7 +6,7 @@
 
     <groupId>com.github.CompPrehension</groupId>
     <artifactId>its_QuestionGen</artifactId>
-    <version>3.0.1</version>
+    <version>3.1.0</version>
     <packaging>jar</packaging>
 
     <name>QuestionGen</name>
@@ -94,20 +94,6 @@
                 <version>3.0.0-M1</version>
                 <executions>
                     <execution>
-                        <id>install-padeg</id>
-                        <phase>initialize</phase>
-                        <goals>
-                            <goal>install-file</goal>
-                        </goals>
-                        <configuration>
-                            <file>${basedir}/lib/padeg/padeg/3.3.0.24/padeg-3.3.0.24.jar</file>
-                            <groupId>padeg</groupId>
-                            <artifactId>padeg</artifactId>
-                            <version>3.3.0.24</version>
-                            <packaging>jar</packaging>
-                        </configuration>
-                    </execution>
-                    <execution>
                         <id>install-morphology</id>
                         <phase>initialize</phase>
                         <goals>
@@ -183,16 +169,6 @@
             <groupId>com.github.CompPrehension</groupId>
             <artifactId>its_Reasoner</artifactId>
             <version>3.0.1</version>
-        </dependency>
-        <dependency>
-            <groupId>com.github.CompPrehension</groupId>
-            <artifactId>JavaStringTemplating</artifactId>
-            <version>master-SNAPSHOT</version>
-        </dependency>
-        <dependency>
-            <groupId>padeg</groupId>
-            <artifactId>padeg</artifactId>
-            <version>3.3.0.24</version>
         </dependency>
         <dependency>
             <groupId>org.apache.lucene.morphology</groupId>

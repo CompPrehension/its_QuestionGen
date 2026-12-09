@@ -21,15 +21,15 @@ class CycleBranchDiscussionTest {
     private val packing = """
         class box {
             obj prop weight: int [ RU.localizedName = "вес" ; ] ;
-        } [ RU.localizedName = "коробка" ; ]
+        } [ RU.localizedName = "коробка" ; RU.localizedNameCases = "коробка|коробки|коробке|коробку|коробкой|коробке" ; ]
         class item {
             obj prop fragile: bool [ RU.localizedName = "хрупкость" ; ] ;
             obj prop wrapped: bool [ RU.localizedName = "упакованность" ; ] ;
             rel inside(box) ;
         } [ RU.localizedName = "предмет" ; ]
         obj box1 : box { weight = 3 ; } [ RU.localizedName = "коробка" ; ]
-        obj cup : item { fragile = true ; wrapped = false ; inside(box1) ; } [ RU.localizedName = "чашка" ; ]
-        obj book : item { fragile = false ; wrapped = false ; inside(box1) ; } [ RU.localizedName = "книга" ; ]
+        obj cup : item { fragile = true ; wrapped = false ; inside(box1) ; } [ RU.localizedName = "чашка" ; RU.localizedNameCases = "чашка|чашки|чашке|чашку|чашкой|чашке" ; ]
+        obj book : item { fragile = false ; wrapped = false ; inside(box1) ; } [ RU.localizedName = "книга" ; RU.localizedNameCases = "книга|книги|книге|книгу|книгой|книге" ; ]
     """
 
     private val shipping = $$"""
